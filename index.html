@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>2直線グラフ（安定版）</title>
+<style>
+body { font-family: sans-serif; }
+canvas { border: 1px solid #333; margin-top: 10px; }
+input { width: 80px; margin: 2px; }
+#result { margin-top:10px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h2>パラメータ入力</h2>
+
+B:<input id="B" type="number">
+O:<input id="O" type="number"><br>
+
+V1:<input id="V1" type="number">
+V2:<input id="V2" type="number">
+V:<input id="V" type="number"><br>
+
+r:<input id="r" type="number" step="0.01">
+r1:<input id="r1" type="number" step="0.01">
+r2:<input id="r2" type="number" step="0.01"><br>
+
+T:<input id="T" type="number"><br><br>
+
+<button onclick="calculate()">計算</button>
+<button onclick="resetAll()">リセット</button>
+
+<div id="result"></div>
+
+<canvas id="canvas" width="400" height="400"></canvas>
+
+<script>
+// ===== 値取得 =====
+function getVal(id){
+    let v = parseFloat(document.getElementById(id).value);
+    return isNaN(v) ? null : v;
+}
+
+// ===== 計算 =====
+function calculate(){
+
+    let B = getVal("B");
+    let O = getVal("O");
+    let V1 = getVal("V1");
+    let V2 = getVal("V2");
+    let V = getVal("V");
+    let r = getVal("r");
+    let r1 = getVal("r1");
+    let r2 = getVal("r2");
+    let T = getVal("T");
+
+    // 未入力チェック（静かに表示）
+    if([B,O,V1,V2,V,r,r1,r2,T].includes(null)){
+        document.getElementById("result").innerHTML = "⚠ 数値をすべて入力してください";
+        clearCanvas();
+        return;
+    }
+
+    // ===== 計算 =====
+    let M1 = (B*V1 - O) / (V1 * Math.exp(-r*T));
+    let M2 = (B*V2 - O) / (V2 * Math.exp(-r*T));
+    let M3 = (B*V - O) / (V * Math.exp(-r1*T));
+    let M4 = (B*V - O) / (V * Math.exp(-r2*T));
+
+    document.getElementById("result").innerHTML =
+        `M1=${M1.toFixed(4)}　
+         M2=${M2.toFixed(4)}　
+         M3=${M3.toFixed(4)}　
+         M4=${M4.toFixed(4)}`;
+
+    draw(M1, M2, M3, M4);
+}
+
+// ===== 描画 =====
+function draw(M1, M2, M3, M4){
+
+    let canvas = document.getElementById("canvas");
+    let ctx = canvas.getContext("2d");
+
+    ctx.clearRect(0,0,400,400);
+
+    let maxVal = Math.max(M1, M2, M3, M4);
+    let scale = 300 / (maxVal * 1.2);
+
+    ctx.save();
+    ctx.translate(50,350);
+    ctx.scale(1,-1);
+
+    // 軸
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.lineTo(300,0);
+    ctx.moveTo(0,0);
+    ctx.lineTo(0,300);
+    ctx.stroke();
+
+    // 線①
+    ctx.beginPath();
+    ctx.moveTo(0, M1*scale);
+    ctx.lineTo(M2*scale, 0);
+    ctx.strokeStyle="blue";
+    ctx.stroke();
+
+    // 線②
+    ctx.beginPath();
+    ctx.moveTo(0, M3*scale);
+    ctx.lineTo(M4*scale, 0);
+    ctx.strokeStyle="red";
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+// ===== クリア =====
+function clearCanvas(){
+    let ctx = document.getElementById("canvas").getContext("2d");
+    ctx.clearRect(0,0,400,400);
+}
+
+// ===== リセット =====
+function resetAll(){
+    document.querySelectorAll("input").forEach(el => el.value = "");
+    document.getElementById("result").innerHTML = "";
+    clearCanvas();
+}
+</script>
+
+</body>
+</html>
+
